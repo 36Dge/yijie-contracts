@@ -1,0 +1,351 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Local Demo turn credits",
+    "version": "1.2.0",
+    "description": "Owner-only local reads and private Host to billing worker protocol. All integer amounts are hundredths of a point. A null amount has no confirmed settlement. Private pipe accepts exactly one event or query per line. The authenticated Host chooses the root and namespace."
+  },
+  "security": [
+    {
+      "LocalBearer": []
+    }
+  ],
+  "paths": {
+    "/v1/credits/account": {
+      "get": {
+        "operationId": "readDemoCredits",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Confirmed local Demo snapshot. No credit mutation or supplier dispatch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ledger unavailable"
+          }
+        },
+        "summary": "Read current local Demo balance"
+      }
+    },
+    "/v1/credits/threads/{thread}/turns/{turn}": {
+      "get": {
+        "operationId": "readTurnCredits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed local Demo snapshot. No credit mutation or supplier dispatch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ledger unavailable"
+          }
+        },
+        "summary": "Read one scoped turn settlement and current account balance",
+        "description": "Native resolves both IDs from an authorized persistent local turn binding. The Host looks up the opaque billing key, including after a chat model/thread change."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "LocalBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "CreditLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "meter",
+          "quantity"
+        ],
+        "properties": {
+          "meter": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.-]{1,96}$"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        }
+      },
+      "CreditEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "turn",
+          "kind",
+          "operation",
+          "receipt",
+          "version",
+          "lines"
+        ],
+        "properties": {
+          "turn": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "start",
+              "open",
+              "confirm",
+              "close",
+              "waive",
+              "child_start",
+              "child_close",
+              "command_link",
+              "arm",
+              "estimate",
+              "historical_root",
+              "historical_child"
+            ]
+          },
+          "operation": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "receipt": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/CreditLine"
+            }
+          },
+          "at_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Native lifecycle time in epoch milliseconds, or the recovery deadline for a dispatched media request."
+          },
+          "basis": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Closed policy reason. Normal supplier receipts omit this field. An armed media estimate contains only the request-derived meter and quantity."
+          },
+          "related_operation": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Host-observed physical operation linked to an originating command, in the same root."
+          },
+          "until_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "End of a known original historical execution interval, epoch milliseconds."
+          }
+        },
+        "description": "open before dispatch, confirm with actual immutable quantities, close only on an observed native terminal. web:<operation UUID> references an authenticated Kimi REST operation. No source payload or monetary amount is accepted."
+      },
+      "CreditView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "points_hundredths",
+          "balance_hundredths",
+          "revision"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "unmetered",
+              "pending",
+              "settled"
+            ]
+          },
+          "points_hundredths": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "balance_hundredths": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "CreditQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "turn"
+        ],
+        "properties": {
+          "turn": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "pending_after": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Private upgrade reconciliation only. Empty cursor starts the ordered scan of opaque outstanding operation IDs in this Demo scope. Supply an empty turn."
+          }
+        }
+      },
+      "CreditRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/CreditEvent"
+          },
+          "query": {
+            "$ref": "#/components/schemas/CreditQuery"
+          }
+        },
+        "minProperties": 1,
+        "maxProperties": 1
+      },
+      "CreditReply": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "view": {
+            "$ref": "#/components/schemas/CreditView"
+          },
+          "review": {
+            "type": "boolean",
+            "description": "An immutable fact conflicts with a previously accepted receipt. Isolate this turn for reconciliation."
+          },
+          "pending": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "$ref": "#/components/schemas/CreditPendingOperation"
+            }
+          }
+        }
+      },
+      "CreditPendingOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "turn"
+        ],
+        "properties": {
+          "turn": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "operation": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "closed": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18080",
+      "description": "Native-owned local Agent Host"
+    }
+  ],
+  "x-yijie-private-stdio": {
+    "request": {
+      "$ref": "#/components/schemas/CreditRequest"
+    },
+    "reply": {
+      "$ref": "#/components/schemas/CreditReply"
+    }
+  },
+  "x-yijie-builtin-web-admission": {
+    "path": "POST /internal/web-retrieval/admit",
+    "authentication": "Existing owned worker bearer and validated WebAdmissionRequest. No renderer access.",
+    "header": "X-Yijie-Web-Phase",
+    "values": {
+      "preflight": "Only check native eligibility. Followers and queue waiters do not register a credit operation.",
+      "dispatch": "Register the original operation immediately before product submission. Omitted header retains this behavior for older workers.",
+      "not-dispatched": "Acknowledge a proven pre-dispatch outcome for the same bound process, binding, thread, turn and operation. No network/business retry.",
+      "lost-response": "Post-dispatch timeout, gateway failure or loss of response on the original physical submission. Permanently waive the web fee. No supplier query or redispatch."
+    }
+  },
+  "x-yijie-web-supplier-receipt": {
+    "path": "POST /internal/v2/web-retrieval/finish",
+    "optional_header": "X-Yijie-Web-Billable",
+    "authority": "Existing authenticated executor + matching claim, digest, instance and deadline. 1 means HTTP 200 + nonempty search_results / nonblank markdown. 0 means confirmed unsubmitted, non-200, empty results or blank content. Absence means unknown; retain backward-compatible positive/empty product receipts. Never forwarded to renderer."
+  },
+  "x-yijie-policy-version": {
+    "version": "cny-2026-11-29",
+    "normal": "Official CNY units, grouped uplift 1.5, existing user-funded entry exemptions.",
+    "hosted_search": "Charge uniquely confirmed execution IDs only. Missing evidence creates no search line.",
+    "web": "Waive dispatched lost responses.",
+    "media": "Actual receipt first. Dispatched lost Seedream: one requested-size image. Dispatched lost Seedance: valid request flags or returned settings, first-frame aspect, 24 FPS. Unknown settings: five seconds, 720p 1280x720 16:9, 108000 output tokens (113.40 points). Keep supplier payload unchanged. A confirmed zero-output failure costs zero.",
+    "minimax_m3": "High tariff for input above 512000.",
+    "unknown_command": "10 hundredths per executed opaque item unless a priced physical operation is exactly linked.",
+    "unbound_child": "Split integer hundredths among time-overlapping roots of the same scope, otherwise nearest. Remainder ordered by root time then identity.",
+    "legacy_conflict": "Waive only permanently unobservable or contradictory component. Preserve original facts and immutable posting history.",
+    "kimi": "Use observed Responses usage only. No Admin API, admin credential, or supplier lookup."
+  }
+}

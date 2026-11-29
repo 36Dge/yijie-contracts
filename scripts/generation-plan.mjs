@@ -7,7 +7,7 @@ export const families = [
   ['scheduled-execution', 'scheduled-execution', 'base'],
   ['scheduled-draft', 'scheduled-draft'],
   ['scheduled-task-recovery', 'scheduled-task-recovery', 'base'],
-  ['native-turn-timing', 'native-turn-timing'],
+  ['native-turn-timing', 'native-turn-timing'], ['turn-credits', 'turn-credits'],
   ['artifact-media', 'artifact-media'],
   ['market-connectors', 'market-connectors'], ['market-provider', 'market-provider'],
   ['market-selection', 'market-selection'], ['market-broker-control', 'market-broker'],

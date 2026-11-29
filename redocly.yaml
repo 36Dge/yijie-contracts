@@ -7,6 +7,8 @@ apis:
     root: ./openapi/public/web-retrieval.yaml
   builtin-web-internal@v1:
     root: ./openapi/internal/web-retrieval.yaml
+  turn-credits@v1:
+    root: ./openapi/turn-credits/turn-credits.yaml
   native-turn-timing@v1:
     root: ./openapi/native-turn-timing/native-turn-timing.yaml
   public@v1:
