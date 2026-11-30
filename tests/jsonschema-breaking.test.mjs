@@ -71,6 +71,15 @@ test("JSON Schema checker accepts additive and loosening changes", async (t) => 
   assert.match(stdout, /No breaking JSON Schema changes/);
 });
 
+test("object and array defaults are compared by JSON value", async (t) => {
+  const base = { type: "object", default: { filters: ["active"], page: 1 } };
+  const directory = await createFixture(t, base);
+  await replaceSchema(directory, { type: "object", default: { page: 1, filters: ["active"] } });
+  assert.match((await check(directory)).stdout, /No breaking JSON Schema changes/);
+  await replaceSchema(directory, { type: "object", default: { filters: ["all"], page: 1 } });
+  await assert.rejects(check(directory), error => error.stderr.includes("default changed"));
+});
+
 test("private wire optional property removal is detected by the existing schema checker", async (t) => {
   const file = "compatibility/ordinary/wire.schema.json";
   const baseline = { ...baselineSchema(), additionalProperties: false };

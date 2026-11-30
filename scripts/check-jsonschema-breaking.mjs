@@ -82,7 +82,7 @@ function compareSchema(oldSchema, newSchema, location, errors) {
   }
 
   for (const key of ["$id", "$ref", "$dynamicRef", "default"]) {
-    if (newSchema[key] !== undefined && oldSchema[key] !== newSchema[key]) {
+    if (newSchema[key] !== undefined && !isDeepStrictEqual(oldSchema[key], newSchema[key])) {
       errors.push(
         `${location}: ${key} changed from ${JSON.stringify(oldSchema[key])} to ${JSON.stringify(newSchema[key])}`,
       );

@@ -70,6 +70,9 @@ for (const keyword of ["x-tools", "x-mcp", "x-private-http", "x-provider"]) ajv.
 ajv.addKeyword({keyword:"x-expert-routes",schemaType:"array"});
 ajv.addKeyword({keyword:"x-version",schemaType:"string"});
 ajv.addKeyword({keyword:"x-artifact-status-authority",schemaType:"string"});
+// Workspace publication describes its response header and reason vocabulary.
+ajv.addKeyword({keyword: "x-reason-header", schemaType: "string", metaSchema: {type: "string", minLength: 1}});
+ajv.addKeyword({keyword: "x-error-reasons", schemaType: "object", metaSchema: {type: "object", additionalProperties: {type: "string"}}});
 const files = process.argv.includes('--document-runtime-only') ? ['jsonschema/document-runtime/v1.schema.json'] : (await findSchemas("jsonschema")).sort();
 const documents = [];
 for (const file of files) {

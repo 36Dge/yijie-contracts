@@ -1,5 +1,9 @@
 # Supported Contract Baselines
 
+## FEAT-178 本地个人账户候选
+
+新增个人开户、积分、对话受理及独立 mTLS 执行/短信协议，版本 0.1.0。候选前基线为 `d5985f3abc3e76d0e51a96c0fc2223923a529bae`，已发布支持基线仍为 `contracts-v0.2.0`。来源与消费方向见[个人账户契约](personal-accounts.md)。
+
 ## FEAT-173 内置视频 MCP 增量候选
 
 独立 `video-generation/1` 为 additive，本地未发布；实施前 fallback 为 `cca445ca30c8d13b11185212b3d709bae67cf4aa`。既有 Runtime、图片、Artifact、专家族及下方支持窗口不变，不新增 tag。源、消费者、生成、失败和回滚边界见 [视频契约](video-generation.md)。

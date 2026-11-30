@@ -1,4 +1,10 @@
 apis:
+  personal-accounts@v1:
+    root: ./openapi/public/personal-accounts.yaml
+  personal-execution@v1:
+    root: ./openapi/internal/personal-execution.yaml
+  personal-sms@v1:
+    root: ./openapi/internal/personal-sms.yaml
   builtin-web-local@v1:
     root: ./openapi/local/web-retrieval.yaml
   builtin-web-host@v1:

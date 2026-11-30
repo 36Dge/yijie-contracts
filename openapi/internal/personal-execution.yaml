@@ -1,0 +1,399 @@
+openapi: 3.1.0
+info:
+  title: Yijie personal execution binding
+  version: 0.1.0
+  description: FEAT-178 opt-in local integration. Personal information and credentials are never logged.
+servers:
+  - url: https://localhost:19444
+tags:
+  - name: Execution
+    description: Yijie personal execution binding
+security:
+  - hostIdentity: []
+paths:
+  /internal/v1/personal-sends/{send_id}/claim:
+    post:
+      tags:
+        - Execution
+      operationId: claimPersonalSend
+      summary: Claim the original send
+      description: The service certificate must match the originally admitted Host instance. An unexpired, still
+        authorized accepted send moves to dispatching once. Only a newly granted claim allows the first
+        dispatch. A repeated claim reports prior state without a second dispatch.
+      parameters:
+        - name: send_id
+          in: path
+          required: true
+          description: Account-scoped durable send identifier.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Claim state.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimResult"
+        "400":
+          description: Invalid request.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication is required.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Access is denied.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The resource is unavailable.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The request conflicts with existing state.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Dependency unavailable; client may retry.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /internal/v1/personal-sends/{send_id}/outcome:
+    post:
+      tags:
+        - Execution
+      operationId: observePersonalSend
+      summary: Record a dispatch outcome
+      description: A confirmed outcome binds immutable native identifiers. Uncertain dispatch is not permission to
+        resend. An existing binding is used for settlement after logout.
+      parameters:
+        - name: send_id
+          in: path
+          required: true
+          description: Account-scoped durable send identifier.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DispatchObservation"
+      responses:
+        "204":
+          description: Observation recorded.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+        "400":
+          description: Invalid request.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication is required.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Access is denied.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The resource is unavailable.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The request conflicts with existing state.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Dependency unavailable; client may retry.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /internal/v1/personal-sends/{send_id}/events:
+    post:
+      tags:
+        - Execution
+      operationId: postPersonalCreditEvent
+      summary: Settle a bound usage fact
+      description: Valid only for the bound service and send. API matches root turn, applies the existing tariff and
+        receipt idempotency, and acknowledges only after durable commit. No client-supplied prices.
+      parameters:
+        - name: send_id
+          in: path
+          required: true
+          description: Account-scoped durable send identifier.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../turn-credits/turn-credits.yaml#/components/schemas/CreditEvent
+      responses:
+        "204":
+          description: Durably accepted.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+        "400":
+          description: Invalid request.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication is required.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Access is denied.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The resource is unavailable.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The request conflicts with existing state.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Dependency unavailable; client may retry.
+          headers:
+            Cache-Control:
+              description: Personal data and authentication outcomes must not be cached.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    hostIdentity:
+      type: mutualTLS
+      description: Mutually authenticated TLS with an instance-specific URI SAN in the private FEAT-178 PKI. No HTTP
+        header authenticates a worker.
+  schemas:
+    ClaimResult:
+      type: object
+      additionalProperties: false
+      required:
+        - allow_dispatch
+        - state
+      properties:
+        allow_dispatch:
+          type: boolean
+        state:
+          type: string
+          enum:
+            - dispatching
+            - confirmed
+            - unknown
+            - closed
+    DispatchObservation:
+      type: object
+      additionalProperties: false
+      required:
+        - outcome
+      properties:
+        outcome:
+          type: string
+          enum:
+            - confirmed
+            - unknown
+            - closed
+        thread_id:
+          type: string
+          format: uuid
+        turn_id:
+          type: string
+          format: uuid
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          enum:
+            - invalid_request
+            - unauthenticated
+            - access_denied
+            - not_found
+            - idempotency_conflict
+            - expired
+            - unavailable
