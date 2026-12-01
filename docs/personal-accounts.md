@@ -1,4 +1,16 @@
-# Personal accounts 0.1.0
+# Personal account contracts
+
+## FEAT-179 local candidate 0.2.0
+
+The three personal OpenAPI documents version together. Install the API, dedicated IdP and native readers from the same reviewed commit before enabling the account-first entry. The SMS producer in API supports the restricted FEAT-178 installation during transition. Open registration retains the original protected number index, issuer, subject and charged attempts. A new period is an operator allocation. Reopening the form or changing the SMS signature cannot create one.
+
+Desktop reads the account journal and imported journal separately. Revisions order a single book, and its cursor pins one reader and snapshot. Only the account journal contributes to the spendable balance. Pricing detail reports original evidence coverage. Historical task resolution grants no execution rights. New sends follow the existing admission protocol, including creator, permission and balance checks.
+
+The independently authenticated settlement service submits an observed receipt for a pre-registered source operation. API owns the tariff and original root allocation. Repeated delivery has zero additional effect. Host and IdP certificates cannot use that operation. Import and cutover stay within the private operator boundary. Neither the native reader nor a Host supplies a transfer amount or target owner.
+
+Old requests retain their wire shapes. A new reader must treat a missing history endpoint on an older API as unavailable. Before cutover a rollback may retain restricted sign-in. After cutover only an account-aware reader may resume, with original bindings, budget reservations and ledger history preserved.
+
+## FEAT-178 baseline 0.1.0
 
 FEAT-178 is an additive local candidate. The public producer is yijie-api, consumed by Desktop Native. The private execution producer is yijie-api and its consumer is the bound Agent Host. The private SMS adapter acts only for the dedicated Keycloak realm. The existing anonymous, v2 task, Demo worker and provider identities are separate.
 

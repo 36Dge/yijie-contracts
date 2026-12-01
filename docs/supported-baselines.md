@@ -1,5 +1,9 @@
 # Supported Contract Baselines
 
+## FEAT-179 账号与迁移候选
+
+个人契约族 0.2.0 延续 FEAT-178 的请求、身份与积分单位，增加账号私有历史读取与独立的历史回执结算。当前直接比较基线为 `71beb21a50b850803e9f7bb72e18ec9a54bc1727`，已发布基线为 `contracts-v0.2.0`。本机候选的生产者、消费者及激活次序见[个人账号契约](personal-accounts.md)。
+
 ## FEAT-178 本地个人账户候选
 
 新增个人开户、积分、对话受理及独立 mTLS 执行/短信协议，版本 0.1.0。候选前基线为 `d5985f3abc3e76d0e51a96c0fc2223923a529bae`，已发布支持基线仍为 `contracts-v0.2.0`。来源与消费方向见[个人账户契约](personal-accounts.md)。

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [consumer, commit, action] = process.argv.slice(2);
@@ -54,6 +55,7 @@ for (const family of families[consumer]) {
   save(to, bytes);
   files[to] = sha(bytes);
 }
-const receipt = { version: "0.1.0", repository: "yijie-contracts", commit, files };
+const version = parse(gitBytes(sources["personal-accounts"]).toString()).info.version;
+const receipt = { version, repository: "yijie-contracts", commit, files };
 save("contracts/personal-accounts.lock.json", Buffer.from(JSON.stringify(receipt, null, 2) + "\n"));
 console.log(consumer + " " + action + " " + commit);

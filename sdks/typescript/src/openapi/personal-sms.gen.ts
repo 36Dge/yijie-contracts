@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Request a verification SMS
-         * @description The trusted IdP supplies its per-tab attempt, a distinct send intent and an outer expiry. The bridge canonicalizes the number, enforces approved recipient, shared cooldown and durable budget before dispatch. An ambiguous provider result is never automatically retried.
+         * @description The trusted IdP supplies the canonical mainland +86 number, per-tab attempt, distinct intent and outer expiry. In open registration every valid mainland mobile number is eligible. During transition an existing restricted installation retains its recipient policy until activated. Lock the shared budget before dispatch and enforce per-attempt and per-number limits across budget periods. The first period carries forward the recorded usage. A routing edit, restart or repeat of an intent cannot renew capacity. Budget exhaustion returns rate_limited. An ambiguous dispatch consumes its reservation and is never automatically repeated. Issuing a challenge does not provision an account.
          */
         post: operations["sendPhoneChallenge"];
         delete?: never;
@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Verify the current SMS challenge
-         * @description Only an explicit provider PASS for the live generation may consume a challenge. Returns a stable, opaque user reference through mTLS, never the phone number or the SMS code.
+         * @description Only an explicit provider PASS for the live generation may consume a challenge. The stable opaque subject is keyed independently of eligibility, routing and budget periods. Existing subjects are reused. A missing or inconsistent protected identity binding requires recovery.
          */
         post: operations["verifyPhoneChallenge"];
         delete?: never;

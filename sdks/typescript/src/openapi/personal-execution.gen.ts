@@ -64,10 +64,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/imported-credit-operations/{binding_id}/receipts/{receipt}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Settle one observed receipt for a registered historical operation
+         * @description The settlement service must be bound to the committed source installation. Resolve the operation, original tariff, allocation, baseline points and target from the registered binding. Verify the immutable receipt against source evidence. Recalculate the original root and post only its delta. Exact replay is acknowledged after commit with zero new effect. Conflicting facts require reconciliation. This operation has no dispatch, admission, provisioning or grant capability.
+         */
+        put: operations["settleImportedCreditReceipt"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ImportedReceipt: {
+            lines: components["schemas"]["CreditLine"][];
+        };
         ClaimResult: {
             allow_dispatch: boolean;
             /** @enum {string} */
@@ -391,6 +414,92 @@ export interface operations {
             503: {
                 headers: {
                     /** @description Personal data and authentication outcomes must not be cached. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    settleImportedCreditReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                binding_id: string;
+                receipt: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportedReceipt"];
+            };
+        };
+        responses: {
+            /** @description Applied or already accounted for. */
+            204: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid receipt. */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Settlement service authentication required. */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Caller has no settlement grant for this source. */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No committed binding for this source. */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflicting receipt, missing evidence or unresolved allocation. */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Settlement is temporarily unavailable. */
+            503: {
+                headers: {
                     "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };

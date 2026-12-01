@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Yijie personal execution binding
-  version: 0.1.0
-  description: FEAT-178 opt-in local integration. Personal information and credentials are never logged.
+  version: 0.2.0
+  description: Bound Host execution and separately authenticated settlement of verified imported usage.
 servers:
   - url: https://localhost:19444
 tags:
@@ -340,13 +340,92 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /internal/v1/imported-credit-operations/{binding_id}/receipts/{receipt}:
+    put:
+      tags: [Execution]
+      operationId: settleImportedCreditReceipt
+      summary: Settle one observed receipt for a registered historical operation
+      security: [{settlementIdentity: []}]
+      description: >-
+        The settlement service must be bound to the committed source installation. Resolve the operation,
+        original tariff, allocation, baseline points and target from the registered binding. Verify the
+        immutable receipt against source evidence. Recalculate the original root and post only its delta.
+        Exact replay is acknowledged after commit with zero new effect. Conflicting facts require reconciliation.
+        This operation has no dispatch, admission, provisioning or grant capability.
+      parameters:
+        - name: binding_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string, pattern: '^[0-9a-f]{64}$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ImportedReceipt'}
+      responses:
+        "204":
+          description: Applied or already accounted for.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+        "400":
+          description: Invalid receipt.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Error'}}
+        "401":
+          description: Settlement service authentication required.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Error'}}
+        "403":
+          description: Caller has no settlement grant for this source.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Error'}}
+        "404":
+          description: No committed binding for this source.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Error'}}
+        "409":
+          description: Conflicting receipt, missing evidence or unresolved allocation.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Error'}}
+        "503":
+          description: Settlement is temporarily unavailable.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Error'}}
 components:
   securitySchemes:
+    settlementIdentity:
+      type: mutualTLS
+      description: Dedicated settlement service identity bound to the source installation at cutover. Distinct from Host and IdP identities.
     hostIdentity:
       type: mutualTLS
       description: Mutually authenticated TLS with an instance-specific URI SAN in the private FEAT-178 PKI. No HTTP
         header authenticates a worker.
   schemas:
+    ImportedReceipt:
+      type: object
+      additionalProperties: false
+      required: [lines]
+      properties:
+        lines:
+          type: array
+          maxItems: 32
+          items: {$ref: '../turn-credits/turn-credits.yaml#/components/schemas/CreditLine'}
     ClaimResult:
       type: object
       additionalProperties: false

@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: Yijie personal workspace and account credits
-  version: 0.1.0
-  description: FEAT-178 opt-in local integration. Personal information and credentials are never logged.
+  version: 0.2.0
+  description: Authenticated personal workspaces, conversation admission and private ledger reads.
 servers:
   - url: https://localhost:19443
 tags:
@@ -19,7 +19,8 @@ paths:
       summary: Open the authenticated user's personal workspace
       description: No body or tenant hint. Atomically creates the user, personal membership, ledger and exactly one
         3000-hundredths signup posting. Repeated calls return the original identity; suspended or inconsistent
-        mappings are not repaired.
+        mappings require recovery. An existing account selects its verified personal workspace even when it has
+        other memberships. Versioned default grants preserve explicit revocations and disabled accounts.
       responses:
         "200":
           description: Already provisioned.
@@ -211,7 +212,9 @@ paths:
       description: Checks membership, capability and creator before any balance is disclosed. Locks the account
         against settlement. A matching past intent is resolved before checking the current balance. On a fresh
         intent only a positive settled balance permits admission. First task, admission and audit commit
-        together. No amount is reserved. This reply proves admission only.
+        together. A continuation may also use a committed historical conversation-to-task binding owned by
+        this user in this tenant. Importing a binding creates no admission or dispatch. An unavailable cutover
+        returns unavailable before any new admission. No amount is reserved. This reply proves admission only.
       parameters:
         - name: X-Yijie-Tenant-ID
           in: header
@@ -440,7 +443,186 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/me/credits/postings:
+    get:
+      tags: [Accounts]
+      operationId: listPersonalCreditPostings
+      summary: List private ledger postings
+      description: >-
+        The account book contains spendable postings in descending account revision. Imported history uses its own
+        source revisions and is visible only after cutover. Source rows do not affect balance a second time. A cursor
+        is bound to the reader, tenant, book, cutover generation and first-page high watermark. The final page omits next_cursor.
+      parameters:
+        - {"$ref": "#/components/parameters/PersonalTenant"}
+        - {"$ref": "#/components/parameters/LedgerBook"}
+        - {"$ref": "#/components/parameters/PageSize"}
+        - {"$ref": "#/components/parameters/PageCursor"}
+      responses:
+        "200":
+          description: List private ledger postings.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json:
+              schema: {"$ref": "#/components/schemas/CreditPostingPage"}
+        "400": {"$ref": "#/components/responses/InvalidInput"}
+        "401": {"$ref": "#/components/responses/Unauthenticated"}
+        "403": {"$ref": "#/components/responses/AccessDenied"}
+        "404": {"$ref": "#/components/responses/MissingResource"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /v1/me/credits/postings/{posting_id}/lines:
+    get:
+      tags: [Accounts]
+      operationId: listPersonalCreditPostingLines
+      summary: Read recorded pricing details for one posting
+      description: >-
+        Returns only pricing facts traceable to this revision. An unrecorded or partial original breakdown is identified explicitly.
+        Page order is stable within the posting. Another account cannot resolve its identifier.
+      parameters:
+        - {"$ref": "#/components/parameters/PersonalTenant"}
+        - {"$ref": "#/components/parameters/PostingId"}
+        - {"$ref": "#/components/parameters/PageSize"}
+        - {"$ref": "#/components/parameters/PageCursor"}
+      responses:
+        "200":
+          description: Read recorded pricing details for one posting.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json:
+              schema: {"$ref": "#/components/schemas/CreditPostingLinePage"}
+        "400": {"$ref": "#/components/responses/InvalidInput"}
+        "401": {"$ref": "#/components/responses/Unauthenticated"}
+        "403": {"$ref": "#/components/responses/AccessDenied"}
+        "404": {"$ref": "#/components/responses/MissingResource"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /v1/me/conversation-history/{conversation_ref}:
+    get:
+      tags: [Accounts]
+      operationId: readPersonalHistoryBinding
+      summary: Resolve an imported conversation
+      description: >-
+        Resolves a committed historical mapping to the private task owned by the caller. Opening it grants read access under
+        the current resource permissions. A separate normal admission is required for each new send.
+      parameters:
+        - {"$ref": "#/components/parameters/PersonalTenant"}
+        - {"$ref": "#/components/parameters/ConversationRef"}
+      responses:
+        "200":
+          description: Resolve an imported conversation.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json:
+              schema: {"$ref": "#/components/schemas/HistoricalTaskBinding"}
+        "400": {"$ref": "#/components/responses/InvalidInput"}
+        "401": {"$ref": "#/components/responses/Unauthenticated"}
+        "403": {"$ref": "#/components/responses/AccessDenied"}
+        "404": {"$ref": "#/components/responses/MissingResource"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /v1/me/conversation-history/{conversation_ref}/threads/{thread_id}/turns/{turn_id}/credits:
+    get:
+      tags: [Accounts]
+      operationId: readPersonalHistoryTurnCredits
+      summary: Read the credits for one imported turn
+      description: >-
+        The conversation, source thread and turn must all match one committed binding for this account. Use the mapped
+        root and its recorded points with the current account balance. Pending and settled zero remain distinct.
+      parameters:
+        - {"$ref": "#/components/parameters/PersonalTenant"}
+        - {"$ref": "#/components/parameters/ConversationRef"}
+        - {"$ref": "#/components/parameters/ThreadId"}
+        - {"$ref": "#/components/parameters/TurnId"}
+      responses:
+        "200":
+          description: Read the credits for one imported turn.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json:
+              schema: {"$ref": "#/components/schemas/CreditSnapshot"}
+        "400": {"$ref": "#/components/responses/InvalidInput"}
+        "401": {"$ref": "#/components/responses/Unauthenticated"}
+        "403": {"$ref": "#/components/responses/AccessDenied"}
+        "404": {"$ref": "#/components/responses/MissingResource"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
 components:
+  parameters:
+    PersonalTenant:
+      name: X-Yijie-Tenant-ID
+      in: header
+      required: true
+      description: Requested personal tenant, checked against live membership.
+      schema: {type: string, format: uuid}
+    LedgerBook:
+      name: book
+      in: query
+      description: The target ledger or the original imported journal.
+      schema: {type: string, enum: [account, imported], default: account}
+    PageSize:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+    PageCursor:
+      name: cursor
+      in: query
+      schema: {type: string, minLength: 1, maxLength: 512}
+    PostingId:
+      name: posting_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ConversationRef:
+      name: conversation_ref
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ThreadId:
+      name: thread_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    TurnId:
+      name: turn_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    InvalidInput:
+      description: Invalid request or cursor.
+      headers:
+        Cache-Control: {schema: {type: string, enum: [no-store]}}
+      content:
+        application/json:
+          schema: {"$ref": "#/components/schemas/Error"}
+    Unauthenticated:
+      description: An authenticated account is required.
+      headers:
+        Cache-Control: {schema: {type: string, enum: [no-store]}}
+      content:
+        application/json:
+          schema: {"$ref": "#/components/schemas/Error"}
+    AccessDenied:
+      description: Current membership or capability is insufficient.
+      headers:
+        Cache-Control: {schema: {type: string, enum: [no-store]}}
+      content:
+        application/json:
+          schema: {"$ref": "#/components/schemas/Error"}
+    MissingResource:
+      description: The requested object is unavailable to this account.
+      headers:
+        Cache-Control: {schema: {type: string, enum: [no-store]}}
+      content:
+        application/json:
+          schema: {"$ref": "#/components/schemas/Error"}
+    Unavailable:
+      description: The service or cutover state is temporarily unavailable.
+      headers:
+        Cache-Control: {schema: {type: string, enum: [no-store]}}
+      content:
+        application/json:
+          schema: {"$ref": "#/components/schemas/Error"}
   securitySchemes:
     userBearer:
       type: http
@@ -448,6 +630,60 @@ components:
       bearerFormat: JWT
       description: Dedicated SMS realm, verified signature, exact API audience, authorized client and SMS assurance.
   schemas:
+    HistoricalTaskBinding:
+      type: object
+      additionalProperties: false
+      required: [conversation_ref, task_id]
+      properties:
+        conversation_ref: {type: string, format: uuid}
+        task_id: {type: string, format: uuid}
+    CreditPostingPage:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: {$ref: "#/components/schemas/PersonalCreditPosting"}
+        next_cursor: {type: string, minLength: 1, maxLength: 512}
+    PersonalCreditPosting:
+      type: object
+      additionalProperties: false
+      required: [posting_id, revision, kind, delta_hundredths]
+      properties:
+        posting_id: {type: string, format: uuid}
+        revision: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991}
+        kind: {type: string, enum: [initial_grant, signup_award, turn_charge, adjustment, migration_transfer, other]}
+        delta_hundredths: {type: integer, format: int64, minimum: -9007199254740991, maximum: 9007199254740991}
+        recorded_at:
+          description: Original posting time, omitted if the source did not record it.
+          type: string
+          format: date-time
+    CreditPostingLinePage:
+      type: object
+      additionalProperties: false
+      required: [coverage, items]
+      properties:
+        coverage:
+          description: Completeness of the original evidence for this posting, independent of pagination.
+          type: string
+          enum: [complete, partial, unrecorded]
+        items:
+          type: array
+          maxItems: 100
+          items: {$ref: "#/components/schemas/PersonalPricingLine"}
+        next_cursor: {type: string, minLength: 1, maxLength: 512}
+    PersonalPricingLine:
+      type: object
+      additionalProperties: false
+      required: [tariff, meter, quantity, unit_nano_cny, basis]
+      properties:
+        tariff: {type: string, minLength: 1, maxLength: 24}
+        meter: {type: string, pattern: "^[a-z0-9_.-]{1,96}$"}
+        quantity: {type: integer, format: int64, minimum: 0, maximum: 1000000000}
+        unit_nano_cny: {type: integer, format: int64, minimum: 0, maximum: 9007199254740991}
+        basis: {type: string, minLength: 1, maxLength: 64}
     PersonalWorkspace:
       type: object
       additionalProperties: false

@@ -19,10 +19,32 @@ test("new personal requests bind an authenticated account and carry no conversat
   assert(snapshot.balance_hundredths.minimum < 0);
   assert.equal(snapshot.points_hundredths.nullable, true);
   for (const path of Object.values(spec.paths)) for (const operation of Object.values(path)) {
-    for (const response of Object.values(operation.responses)) {
+    for (const entry of Object.values(operation.responses)) {
+      const response = entry.$ref ? spec.components.responses[entry.$ref.split("/").at(-1)] : entry;
       assert.deepEqual(response.headers["Cache-Control"].schema.enum, ["no-store"]);
     }
   }
+});
+test("imported history is private and read-only, and settlement accepts only observed usage", () => {
+  const accounts = source("public", "personal-accounts");
+  const history = Object.entries(accounts.paths).filter(([path]) => /postings|conversation-history/.test(path));
+  assert.equal(history.length, 4);
+  for (const [, path] of history) {
+    assert.deepEqual(Object.keys(path), ["get"]);
+    assert(path.get.parameters.some(p => p.$ref === "#/components/parameters/PersonalTenant"));
+    assert.equal(path.get.requestBody, undefined);
+  }
+  assert.equal(accounts.components.parameters.PageSize.schema.maximum, 100);
+  assert.deepEqual(accounts.components.parameters.LedgerBook.schema.enum, ["account", "imported"]);
+  assert(accounts.components.schemas.PersonalCreditPosting.properties.delta_hundredths.minimum < 0);
+  const execution = source("internal", "personal-execution");
+  const receipt = execution.paths["/internal/v1/imported-credit-operations/{binding_id}/receipts/{receipt}"].put;
+  assert.deepEqual(receipt.security, [{settlementIdentity: []}]);
+  assert.equal(execution.components.securitySchemes.settlementIdentity.type, "mutualTLS");
+  assert.deepEqual(execution.security, [{hostIdentity: []}]);
+  assert.equal(execution.components.schemas.ImportedReceipt.additionalProperties, false);
+  assert.deepEqual(Object.keys(execution.components.schemas.ImportedReceipt.properties), ["lines"]);
+  assert(receipt.responses["204"] && receipt.responses["409"]);
 });
 test("private verification and execution have independent service identities", () => {
   const execution = source("internal", "personal-execution");
