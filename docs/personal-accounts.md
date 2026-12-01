@@ -2,7 +2,7 @@
 
 ## FEAT-179 local candidate 0.2.0
 
-The three personal OpenAPI documents version together. Install the API, dedicated IdP and native readers from the same reviewed commit before enabling the account-first entry. The SMS producer in API supports the restricted FEAT-178 installation during transition. Open registration retains the original protected number index, issuer, subject and charged attempts. A new period is an operator allocation. Reopening the form or changing the SMS signature cannot create one.
+The three personal OpenAPI documents version together. Install the API, dedicated IdP and native readers from the same reviewed commit before enabling the account-first entry. The SMS producer in API supports the restricted FEAT-178 installation during transition. Open registration retains the original protected number index, issuer, subject and charged attempts. Aliyun PNVS controls per-number frequency, concurrent sends and validity of repeated codes. The IdP presents the supplier decision in the login form. The operator manages the shared spending budget. A new budget period requires an operator allocation.
 
 Desktop reads the account journal and imported journal separately. Revisions order a single book, and its cursor pins one reader and snapshot. Only the account journal contributes to the spendable balance. Pricing detail reports original evidence coverage. Historical task resolution grants no execution rights. New sends follow the existing admission protocol, including creator, permission and balance checks.
 

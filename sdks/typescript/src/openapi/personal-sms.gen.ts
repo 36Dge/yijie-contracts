@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Request a verification SMS
-         * @description The trusted IdP supplies the canonical mainland +86 number, per-tab attempt, distinct intent and outer expiry. In open registration every valid mainland mobile number is eligible. During transition an existing restricted installation retains its recipient policy until activated. Lock the shared budget before dispatch and enforce per-attempt and per-number limits across budget periods. The first period carries forward the recorded usage. A routing edit, restart or repeat of an intent cannot renew capacity. An operator can allocate a finite supplemental send budget to one verified recipient index. Spend it only when the ordinary rolling or shared quota is exhausted; keep cooldowns and attempt limits. Reserve exactly one funding source per dispatch. A known rolling limit returns the remaining wait in seconds. Budget exhaustion returns rate_limited. An ambiguous dispatch consumes its reservation and is never automatically repeated. Issuing a challenge does not provision an account.
+         * @description The trusted IdP supplies the canonical mainland +86 number, per-tab attempt, distinct intent and outer expiry. In open registration every valid mainland mobile number is eligible. A restricted installation retains its eligibility policy during transition. Aliyun PNVS decides repeat-send frequency, concurrency and code validity for each number. Each distinct send reserves one unit from the operator's shared budget. Replaying an intent reuses its durable decision. An ambiguous dispatch consumes its reservation and is never automatically repeated. Issuing a challenge does not provision an account.
          */
         post: operations["sendPhoneChallenge"];
         delete?: never;
@@ -67,7 +67,10 @@ export interface components {
             challenge_id: string;
             /** Format: date-time */
             expires_at: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Compatibility timestamp. The bridge imposes no additional resend interval.
+             */
             resend_at: string;
         };
         VerifiedPhone: {
@@ -77,6 +80,11 @@ export interface components {
         Error: {
             /** @enum {string} */
             code: "invalid_request" | "unauthenticated" | "access_denied" | "not_found" | "expired" | "rate_limited" | "result_unknown" | "unavailable";
+            /**
+             * @description Safe user-facing classification of the supplier result or the separate operator budget.
+             * @enum {string}
+             */
+            reason?: "daily_limit" | "frequency_limit" | "recipient" | "verification_failed" | "service_not_enabled" | "service_configuration" | "service_billing" | "service_busy" | "outcome_unknown" | "operator_budget";
             /** Format: int64 */
             retry_after_seconds?: number;
         };
