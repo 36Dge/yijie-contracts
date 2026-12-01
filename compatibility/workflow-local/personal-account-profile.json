@@ -1,0 +1,10 @@
+{
+  "profile": "personal-workspace-v1",
+  "payload_contract": "workflow-local/1.4.0-local-candidate",
+  "public_origin": "https://localhost:19443",
+  "editor_origin": "https://localhost:19443",
+  "private_coze_origin": "http://127.0.0.1:19448",
+  "public_authentication": "The Native client supplies the signed personal OIDC access token, X-Yijie-Tenant-ID and the deployment run epoch. Every operation requires current workspace.use on the verified personal workspace. The editor iframe receives only its MessageChannel.",
+  "private_authentication": "Only the account API holds the account Coze bearer. After verifying the caller, it sets X-Yijie-Workflow-Owner and X-Yijie-Workflow-Tenant to the canonical owner and tenant UUIDs. These headers are never taken from a public request. The personal deployment requires both for all operations except the readiness probe and refuses the fixed Demo identity.",
+  "legacy": "The original Demo service keeps its own credentials, storage and fixed principal. Editor leases, resource bindings, idempotency and audit records are scoped to one personal workspace."
+}
