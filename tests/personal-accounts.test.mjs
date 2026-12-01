@@ -51,6 +51,8 @@ test("private verification and execution have independent service identities", (
   const sms = source("internal", "personal-sms");
   assert.equal(execution.components.securitySchemes.hostIdentity.type, "mutualTLS");
   assert.equal(sms.components.securitySchemes.idpIdentity.type, "mutualTLS");
+  assert.equal(new URL(sms.servers[0].url).port, "19445");
+  assert.equal(new URL(execution.servers[0].url).port, "19444");
   assert.deepEqual(Object.keys(sms.components.schemas.VerifiedPhone.properties), ["subject"]);
   assert.deepEqual(Object.keys(execution.components.schemas.ClaimResult.properties).sort(), ["allow_dispatch","state"]);
 });
