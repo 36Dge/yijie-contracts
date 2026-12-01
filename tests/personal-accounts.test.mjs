@@ -25,10 +25,12 @@ test("new personal requests bind an authenticated account and carry no conversat
     }
   }
 });
-test("imported history is private and read-only, and settlement accepts only observed usage", () => {
+test("imported ledger reads are private and settlement accepts only observed usage", () => {
   const accounts = source("public", "personal-accounts");
-  const history = Object.entries(accounts.paths).filter(([path]) => /postings|conversation-history/.test(path));
-  assert.equal(history.length, 4);
+  assert(!Object.keys(accounts.paths).some(path => path.startsWith("/v1/me/conversation-history")));
+  assert.equal(accounts.components.schemas.HistoricalTaskBinding, undefined);
+  const history = Object.entries(accounts.paths).filter(([path]) => path.startsWith("/v1/me/credits/postings"));
+  assert.equal(history.length, 2);
   for (const [, path] of history) {
     assert.deepEqual(Object.keys(path), ["get"]);
     assert(path.get.parameters.some(p => p.$ref === "#/components/parameters/PersonalTenant"));

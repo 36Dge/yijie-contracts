@@ -1,14 +1,14 @@
 # Personal account contracts
 
-## FEAT-179 local candidate 0.2.0
+## FEAT-179 local candidate 0.3.0
 
 The three personal OpenAPI documents version together. Install the API, dedicated IdP and native readers from the same reviewed commit before enabling the account-first entry. The SMS producer in API supports the restricted FEAT-178 installation during transition. Open registration retains the original protected number index, issuer, subject and charged attempts. Aliyun PNVS controls per-number frequency, concurrent sends and validity of repeated codes. The IdP presents the supplier decision in the login form. The operator manages the shared spending budget. A new budget period requires an operator allocation.
 
-Desktop reads the account journal and imported journal separately. Revisions order a single book, and its cursor pins one reader and snapshot. Only the account journal contributes to the spendable balance. Pricing detail reports original evidence coverage. Historical task resolution grants no execution rights. New sends follow the existing admission protocol, including creator, permission and balance checks.
+Desktop reads the account journal and imported journal separately. Revisions order a single book, and its cursor pins one reader and snapshot. Only the account journal contributes to the spendable balance. Pricing detail reports original evidence coverage. Only account-native conversations can be continued through the existing creator, permission and balance checks. The local Demo chat and scheduled-plan stores are excluded from import. Imported billing references identify settled usage inside the ledger. They do not resolve to a chat or grant dispatch rights.
 
 The independently authenticated settlement service submits an observed receipt for a pre-registered source operation. API owns the tariff and original root allocation. Repeated delivery has zero additional effect. Host and IdP certificates cannot use that operation. Import and cutover stay within the private operator boundary. Neither the native reader nor a Host supplies a transfer amount or target owner.
 
-Old requests retain their wire shapes. A new reader must treat a missing history endpoint on an older API as unavailable. Before cutover a rollback may retain restricted sign-in. After cutover only an account-aware reader may resume, with original bindings, budget reservations and ledger history preserved.
+The two proposed conversation-history reads in the unpublished 0.2.0 candidate were withdrawn before routing. The released baseline and the FEAT-178 account operations retain their wire shapes. A new reader must treat a missing history endpoint on an older API as unavailable. Before cutover a rollback may retain restricted sign-in. After cutover only an account-aware reader may resume, with original bindings, budget reservations and ledger history preserved.
 
 ## FEAT-178 baseline 0.1.0
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Yijie personal execution binding
-  version: 0.2.0
+  version: 0.3.0
   description: Bound Host execution and separately authenticated settlement of verified imported usage.
 servers:
   - url: https://localhost:19444

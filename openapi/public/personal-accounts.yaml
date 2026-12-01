@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Yijie personal workspace and account credits
-  version: 0.2.0
+  version: 0.3.0
   description: Authenticated personal workspaces, conversation admission and private ledger reads.
 servers:
   - url: https://localhost:19443
@@ -212,9 +212,8 @@ paths:
       description: Checks membership, capability and creator before any balance is disclosed. Locks the account
         against settlement. A matching past intent is resolved before checking the current balance. On a fresh
         intent only a positive settled balance permits admission. First task, admission and audit commit
-        together. A continuation may also use a committed historical conversation-to-task binding owned by
-        this user in this tenant. Importing a binding creates no admission or dispatch. An unavailable cutover
-        returns unavailable before any new admission. No amount is reserved. This reply proves admission only.
+        together. Continuations require an existing admission for this personal account and task. An unavailable
+        cutover returns unavailable before any new admission. No amount is reserved. This reply proves admission only.
       parameters:
         - name: X-Yijie-Tenant-ID
           in: header
@@ -496,56 +495,6 @@ paths:
         "403": {"$ref": "#/components/responses/AccessDenied"}
         "404": {"$ref": "#/components/responses/MissingResource"}
         "503": {"$ref": "#/components/responses/Unavailable"}
-  /v1/me/conversation-history/{conversation_ref}:
-    get:
-      tags: [Accounts]
-      operationId: readPersonalHistoryBinding
-      summary: Resolve an imported conversation
-      description: >-
-        Resolves a committed historical mapping to the private task owned by the caller. Opening it grants read access under
-        the current resource permissions. A separate normal admission is required for each new send.
-      parameters:
-        - {"$ref": "#/components/parameters/PersonalTenant"}
-        - {"$ref": "#/components/parameters/ConversationRef"}
-      responses:
-        "200":
-          description: Resolve an imported conversation.
-          headers:
-            Cache-Control: {schema: {type: string, enum: [no-store]}}
-          content:
-            application/json:
-              schema: {"$ref": "#/components/schemas/HistoricalTaskBinding"}
-        "400": {"$ref": "#/components/responses/InvalidInput"}
-        "401": {"$ref": "#/components/responses/Unauthenticated"}
-        "403": {"$ref": "#/components/responses/AccessDenied"}
-        "404": {"$ref": "#/components/responses/MissingResource"}
-        "503": {"$ref": "#/components/responses/Unavailable"}
-  /v1/me/conversation-history/{conversation_ref}/threads/{thread_id}/turns/{turn_id}/credits:
-    get:
-      tags: [Accounts]
-      operationId: readPersonalHistoryTurnCredits
-      summary: Read the credits for one imported turn
-      description: >-
-        The conversation, source thread and turn must all match one committed binding for this account. Use the mapped
-        root and its recorded points with the current account balance. Pending and settled zero remain distinct.
-      parameters:
-        - {"$ref": "#/components/parameters/PersonalTenant"}
-        - {"$ref": "#/components/parameters/ConversationRef"}
-        - {"$ref": "#/components/parameters/ThreadId"}
-        - {"$ref": "#/components/parameters/TurnId"}
-      responses:
-        "200":
-          description: Read the credits for one imported turn.
-          headers:
-            Cache-Control: {schema: {type: string, enum: [no-store]}}
-          content:
-            application/json:
-              schema: {"$ref": "#/components/schemas/CreditSnapshot"}
-        "400": {"$ref": "#/components/responses/InvalidInput"}
-        "401": {"$ref": "#/components/responses/Unauthenticated"}
-        "403": {"$ref": "#/components/responses/AccessDenied"}
-        "404": {"$ref": "#/components/responses/MissingResource"}
-        "503": {"$ref": "#/components/responses/Unavailable"}
 components:
   parameters:
     PersonalTenant:
@@ -569,21 +518,6 @@ components:
       schema: {type: string, minLength: 1, maxLength: 512}
     PostingId:
       name: posting_id
-      in: path
-      required: true
-      schema: {type: string, format: uuid}
-    ConversationRef:
-      name: conversation_ref
-      in: path
-      required: true
-      schema: {type: string, format: uuid}
-    ThreadId:
-      name: thread_id
-      in: path
-      required: true
-      schema: {type: string, format: uuid}
-    TurnId:
-      name: turn_id
       in: path
       required: true
       schema: {type: string, format: uuid}
@@ -630,13 +564,6 @@ components:
       bearerFormat: JWT
       description: Dedicated SMS realm, verified signature, exact API audience, authorized client and SMS assurance.
   schemas:
-    HistoricalTaskBinding:
-      type: object
-      additionalProperties: false
-      required: [conversation_ref, task_id]
-      properties:
-        conversation_ref: {type: string, format: uuid}
-        task_id: {type: string, format: uuid}
     CreditPostingPage:
       type: object
       additionalProperties: false
