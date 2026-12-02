@@ -1,0 +1,7 @@
+{
+  "profile": "personal-account-cutover/recovery-v2",
+  "scope": "Private local operator and signed Native. Existing approved and published batches retain their original manifest.",
+  "entry": "Ordinary Desktop and CLI entry points use the personal account profile on both new and migrated installations.",
+  "authority": "Before approval validate the operator-designated phone recipient, verified workspace and source. For the same approved batch use the durable decision, installation, workspace, source identity, manifest and publication records. Reverification does not require retention of the old SMS challenge.",
+  "visibility": "Only the verified receiver waits for source retirement and staging before opening its workspace. Other signed personal workspaces continue normal operation. Publication retries use the same approved batch."
+}

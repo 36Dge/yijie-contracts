@@ -1,9 +1,0 @@
-{
-  "profile": "personal-account-cutover/2",
-  "scope": "Private, local operator and signed Native. Existing published v1 batches remain immutable and verifiable.",
-  "authority": "Obtain a verified phone subject and owner consent before first staging. Resume and verify the same approved manifest with the durable installation, recipient decision, workspace, source ledger key and publication receipts. Never renew ownership from an expired SMS challenge.",
-  "visibility": "Before retirement and staging finish, only the verified receiver is in maintenance. Workflow resources for a staged receiver become accessible after publication. Other personal workspaces continue normally.",
-  "projects": "native-assets.json may include projects with source_id, canonical_hash, safe_name, pinned_at and last_used_at. Only live user-selected projects are eligible. Transfer metadata, map conflicts in the target, and obtain a fresh target folder selection before granting access. Never export bookmark bytes, original paths or managed chat/schedule directories.",
-  "skills": "Resolve every user package through the existing content-based Host import. Preserve already installed equal content and the target state; when content differs keep both identities. Journal source-to-target mapping across retries.",
-  "workflows": "Restore active native definitions, drafts, immutable snapshots and versions, terminal execution and node history, and ownership operations from the approved snapshot. Use the target personal Coze principal and fresh mapped identifiers. Previously deleted objects stay archived. Copy history without scheduling, publishing again or replaying business operations. Commit the Coze mapping atomically with its resources; persist workflow-ready.json with the run, manifest, owner, tenant, Coze principal and active workflow mapping before publishing the account batch."
-}
