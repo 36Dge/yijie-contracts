@@ -1,5 +1,9 @@
 # Supported Contract Baselines
 
+## 个人账号消耗明细 0.4.0
+
+公共个人账号契约为 additive。直接消费基线为 `79f8651c71da6edddadc5428e840198c37b4c415`，本次改动前的仓库版本为 `3470af8a0e29a7cfc8ff5aee436afb972a136415`，发布比较沿用 `contracts-v0.2.0`。账号 API 先部署，Desktop 随后读取；旧客户端仍可读取原流水。[个人账号契约](personal-accounts.md)
+
 ## FEAT-179 账号与迁移候选
 
 个人契约族 0.3.0 延续 FEAT-178 的请求、身份与积分单位，增加个人账本读取及独立的历史回执结算。负责人已取消旧聊天与定时计划迁移。未发布的 0.2.0 候选（`95f8017df47803f55acb49c06c9b8591298ddf64`）中两个尚未接入服务的旧聊天读取操作同步撤回。当前直接比较基线为 `71beb21a50b850803e9f7bb72e18ec9a54bc1727`，已发布基线为 `contracts-v0.2.0`。本机候选的生产者、消费者及激活次序见[个人账号契约](personal-accounts.md)。

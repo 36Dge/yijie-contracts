@@ -1,5 +1,11 @@
 # Personal account contracts
 
+## Account debit history 0.4.0
+
+The public account API adds a private, paginated view of settled debit postings. The account owns the amount and timestamp. A desktop may supply only the task's display title and frozen model for an admitted send. Older clients can omit both. The optional labels are separate from the conversation body and cannot authorize execution. Previously unlabelled sends can receive a snapshot from the originating desktop. Deleting a chat or changing devices does not remove the account's record. The unfiltered history includes undated legacy entries.
+
+Deploy the account migration and API before the Desktop reader. The original postings, pricing, SMS and execution operations remain compatible with 0.3.0 clients. A rollback can retain the expanded schema and its snapshots. The private SMS and execution contracts stay at 0.3.0.
+
 ## FEAT-179 local candidate 0.3.0
 
 The three personal OpenAPI documents version together. Install the API, dedicated IdP and native readers from the same reviewed commit before enabling the account-first entry. The SMS producer in API supports the restricted FEAT-178 installation during transition. Open registration retains the original protected number index, issuer, subject and charged attempts. Aliyun PNVS controls per-number frequency, concurrent sends and validity of repeated codes. The IdP presents the supplier decision in the login form. The operator manages the shared spending budget. A new budget period requires an operator allocation.

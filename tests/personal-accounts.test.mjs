@@ -6,7 +6,7 @@ import { parse } from "yaml";
 function source(surface, name) {
   return parse(readFileSync(new URL("../openapi/" + surface + "/" + name + ".yaml", import.meta.url), "utf8"));
 }
-test("new personal requests bind an authenticated account and carry no conversation content", () => {
+test("personal admission accepts bounded display labels independently of the local conversation", () => {
   const spec = source("public", "personal-accounts");
   const open = spec.paths["/v1/me/personal-workspace"].post;
   assert.deepEqual(spec.security, [{ userBearer: [] }]);
@@ -14,7 +14,12 @@ test("new personal requests bind an authenticated account and carry no conversat
   assert(open.responses["200"] && open.responses["201"]);
   const intent = spec.components.schemas.SendIntent;
   assert.equal(intent.additionalProperties, false);
-  assert.deepEqual(Object.keys(intent.properties).sort(), ["conversation_ref","host_instance_id","intent_revision","task_id"]);
+  assert.deepEqual(Object.keys(intent.properties).sort(), ["conversation_ref","display","host_instance_id","intent_revision","task_id"]);
+  assert(!intent.required.includes("display"));
+  const display = spec.components.schemas.UsageDisplay;
+  assert.equal(display.additionalProperties, false);
+  assert.deepEqual(Object.keys(display.properties).sort(), ["model", "task_title"]);
+  assert.equal(display.properties.task_title.maxLength, 255);
   const snapshot = spec.components.schemas.CreditSnapshot.properties;
   assert(snapshot.balance_hundredths.minimum < 0);
   assert.equal(snapshot.points_hundredths.nullable, true);
@@ -24,6 +29,15 @@ test("new personal requests bind an authenticated account and carry no conversat
       assert.deepEqual(response.headers["Cache-Control"].schema.enum, ["no-store"]);
     }
   }
+});
+test("personal usage exposes debit rows and optional presentation fields without a dispatch identifier", () => {
+  const spec = source("public", "personal-accounts");
+  const usage = spec.paths["/v1/me/credits/usage"].get;
+  assert.deepEqual(usage.parameters.find(p => p.name === "page_size").schema.enum, [10, 50, 100]);
+  assert.deepEqual(spec.components.schemas.PersonalCreditUsage.required, ["posting_id", "points_hundredths"]);
+  assert(!("send_id" in spec.components.schemas.PersonalCreditUsage.properties));
+  assert.equal(spec.components.schemas.PersonalCreditUsage.properties.points_hundredths.minimum, 1);
+  assert.equal(spec.paths["/v1/me/credits/usage-labels"].put.requestBody.content["application/json"].schema.maxItems, 10);
 });
 test("imported ledger reads are private and settlement accepts only observed usage", () => {
   const accounts = source("public", "personal-accounts");
