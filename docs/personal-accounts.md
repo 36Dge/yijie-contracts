@@ -1,5 +1,11 @@
 # Personal account contracts
 
+## Low-balance credit grants and account overview 0.5.0
+
+The account API owns this additive public contract. Desktop Native consumes it on behalf of the signed-in account. The overview reads balance, lifetime debit count, latest dated debit and remaining grant eligibility in one account transaction. A balance strictly below 10 points qualifies for an immediate 50-point grant. Each user can receive four grants across devices over their lifetime. The service serializes grants with other ledger activity and records each successful grant and audit together. The caller confirms the displayed revision. Replaying that revision and operation key returns the original receipt. Grants are excluded from debit statistics.
+
+Apply the account migration and start the updated API before enabling the new desktop reader and claim action. Retain the grant receipts and postings during rollback. The preceding unpublished public baseline is `687a043f1ce027a3200cf516c6f838480e24c63b`. The 0.4.0 paths continue to serve their original readers.
+
 ## Account debit history 0.4.0
 
 The public account API adds a private, paginated view of settled debit postings. The account owns the amount and timestamp. A desktop may supply only the task's display title and frozen model for an admitted send. Older clients can omit both. The optional labels are separate from the conversation body and cannot authorize execution. Previously unlabelled sends can receive a snapshot from the originating desktop. Deleting a chat or changing devices does not remove the account's record. The unfiltered history includes undated legacy entries.

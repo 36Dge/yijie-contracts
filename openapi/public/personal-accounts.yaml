@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: Yijie personal workspace and account credits
-  version: 0.4.0
-  description: Authenticated personal workspaces, conversation admission and private ledger reads.
+  version: 0.5.0
+  description: Authenticated personal workspaces, conversation admission, private ledger reads and credit applications.
 servers:
   - url: https://localhost:19443
 tags:
@@ -442,6 +442,61 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/me/credits/overview:
+    get:
+      tags: [Accounts]
+      operationId: readPersonalCreditOverview
+      summary: Read the personal balance and lifetime debit statistics
+      description: >-
+        All values describe the same account snapshot. The count includes undated historical debits and published
+        imported debits. The latest dated debit is omitted when no debit has a recorded time.
+      parameters:
+        - {$ref: "#/components/parameters/PersonalTenant"}
+      responses:
+        "200":
+          description: Current ledger balance and lifetime debit statistics.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PersonalCreditOverview"}
+        "400": {$ref: "#/components/responses/InvalidInput"}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/AccessDenied"}
+        "503": {$ref: "#/components/responses/Unavailable"}
+  /v1/me/credits/claims:
+    post:
+      tags: [Accounts]
+      operationId: claimPersonalCredits
+      summary: Claim an immediate low-balance credit grant
+      description: >-
+        The server resolves the account from the signed-in identity and active tenant. A balance strictly below
+        1000 hundredths qualifies for 5000 hundredths, up to four successful grants per user over their lifetime.
+        The service commits the posting, balance, claim count and audit together. Confirm the revision seen in the
+        overview. Replaying an accepted operation key with the same revision returns its original receipt.
+      parameters:
+        - {$ref: "#/components/parameters/PersonalTenant"}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreditClaimRequest"}
+      responses:
+        "201": {$ref: "#/components/responses/CreditClaimReceipt"}
+        "200": {$ref: "#/components/responses/CreditClaimReceipt"}
+        "400": {$ref: "#/components/responses/InvalidInput"}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/AccessDenied"}
+        "409":
+          description: The balance, lifetime limit or confirmed revision prevents a new grant, or the key was reused for different input.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditClaimConflict"
+        "503": {$ref: "#/components/responses/Unavailable"}
   /v1/me/credits/usage:
     get:
       tags: [Accounts]
@@ -581,6 +636,13 @@ components:
       required: true
       schema: {type: string, format: uuid}
   responses:
+    CreditClaimReceipt:
+      description: The committed credit grant, including the resulting balance at that revision.
+      headers:
+        Cache-Control: {schema: {type: string, enum: [no-store]}}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/PersonalCreditClaim"}
     InvalidInput:
       description: Invalid request or cursor.
       headers:
@@ -623,6 +685,54 @@ components:
       bearerFormat: JWT
       description: Dedicated SMS realm, verified signature, exact API audience, authorized client and SMS assurance.
   schemas:
+    PersonalCreditOverview:
+      type: object
+      additionalProperties: false
+      required: [balance_hundredths, revision, debit_count, claim_allowance]
+      properties:
+        balance_hundredths: {type: integer, format: int64, minimum: -9007199254740991, maximum: 9007199254740991}
+        revision: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991}
+        debit_count: {type: integer, format: int64, minimum: 0, maximum: 9007199254740991}
+        latest_dated_debit: {$ref: "#/components/schemas/DatedDebit"}
+        claim_allowance: {$ref: "#/components/schemas/CreditClaimAllowance"}
+    CreditClaimAllowance:
+      type: object
+      additionalProperties: false
+      required: [threshold_hundredths, amount_hundredths, lifetime_limit, claimed_count]
+      properties:
+        threshold_hundredths: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991, description: Exclusive balance threshold for submission.}
+        amount_hundredths: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991}
+        lifetime_limit: {type: integer, minimum: 1, maximum: 4}
+        claimed_count: {type: integer, minimum: 0, maximum: 4}
+    CreditClaimRequest:
+      type: object
+      additionalProperties: false
+      required: [expected_revision]
+      properties:
+        expected_revision: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991}
+    CreditClaimConflict:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: {type: string, enum: [balance_not_eligible, claim_limit_reached, claim_snapshot_changed, idempotency_conflict]}
+    PersonalCreditClaim:
+      type: object
+      additionalProperties: false
+      required: [operation_id, amount_hundredths, balance_hundredths, revision, claim_number]
+      properties:
+        operation_id: {type: string, format: uuid}
+        amount_hundredths: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991}
+        balance_hundredths: {type: integer, format: int64, minimum: -9007199254740991, maximum: 9007199254740991}
+        revision: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991}
+        claim_number: {type: integer, minimum: 1, maximum: 4}
+    DatedDebit:
+      type: object
+      additionalProperties: false
+      required: [occurred_at, points_hundredths]
+      properties:
+        occurred_at: {type: string, format: date-time}
+        points_hundredths: {type: integer, format: int64, minimum: 1, maximum: 9007199254740991}
     CreditUsagePage:
       type: object
       additionalProperties: false

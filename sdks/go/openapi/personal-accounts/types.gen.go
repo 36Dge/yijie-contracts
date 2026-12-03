@@ -13,6 +13,30 @@ const (
 	UserBearerScopes userBearerContextKey = "userBearer.Scopes"
 )
 
+// Defines values for CreditClaimConflictCode.
+const (
+	CreditClaimConflictCodeBalanceNotEligible   CreditClaimConflictCode = "balance_not_eligible"
+	CreditClaimConflictCodeClaimLimitReached    CreditClaimConflictCode = "claim_limit_reached"
+	CreditClaimConflictCodeClaimSnapshotChanged CreditClaimConflictCode = "claim_snapshot_changed"
+	CreditClaimConflictCodeIdempotencyConflict  CreditClaimConflictCode = "idempotency_conflict"
+)
+
+// Valid indicates whether the value is a known member of the CreditClaimConflictCode enum.
+func (e CreditClaimConflictCode) Valid() bool {
+	switch e {
+	case CreditClaimConflictCodeBalanceNotEligible:
+		return true
+	case CreditClaimConflictCodeClaimLimitReached:
+		return true
+	case CreditClaimConflictCodeClaimSnapshotChanged:
+		return true
+	case CreditClaimConflictCodeIdempotencyConflict:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreditPostingLinePageCoverage.
 const (
 	Complete   CreditPostingLinePageCoverage = "complete"
@@ -211,6 +235,29 @@ func (e ListPersonalCreditUsageParamsPageSize) Valid() bool {
 	}
 }
 
+// CreditClaimAllowance defines model for CreditClaimAllowance.
+type CreditClaimAllowance struct {
+	AmountHundredths int64 `json:"amount_hundredths"`
+	ClaimedCount     int   `json:"claimed_count"`
+	LifetimeLimit    int   `json:"lifetime_limit"`
+
+	// ThresholdHundredths Exclusive balance threshold for submission.
+	ThresholdHundredths int64 `json:"threshold_hundredths"`
+}
+
+// CreditClaimConflict defines model for CreditClaimConflict.
+type CreditClaimConflict struct {
+	Code CreditClaimConflictCode `json:"code"`
+}
+
+// CreditClaimConflictCode defines model for CreditClaimConflict.Code.
+type CreditClaimConflictCode string
+
+// CreditClaimRequest defines model for CreditClaimRequest.
+type CreditClaimRequest struct {
+	ExpectedRevision int64 `json:"expected_revision"`
+}
+
 // CreditPostingLinePage defines model for CreditPostingLinePage.
 type CreditPostingLinePage struct {
 	// Coverage Completeness of the original evidence for this posting, independent of pagination.
@@ -246,6 +293,12 @@ type CreditUsagePage struct {
 	Total    int64                 `json:"total"`
 }
 
+// DatedDebit defines model for DatedDebit.
+type DatedDebit struct {
+	OccurredAt       time.Time `json:"occurred_at"`
+	PointsHundredths int64     `json:"points_hundredths"`
+}
+
 // Error defines model for Error.
 type Error struct {
 	BalanceHundredths *int64    `json:"balance_hundredths,omitempty"`
@@ -255,6 +308,24 @@ type Error struct {
 
 // ErrorCode defines model for Error.Code.
 type ErrorCode string
+
+// PersonalCreditClaim defines model for PersonalCreditClaim.
+type PersonalCreditClaim struct {
+	AmountHundredths  int64              `json:"amount_hundredths"`
+	BalanceHundredths int64              `json:"balance_hundredths"`
+	ClaimNumber       int                `json:"claim_number"`
+	OperationId       openapi_types.UUID `json:"operation_id"`
+	Revision          int64              `json:"revision"`
+}
+
+// PersonalCreditOverview defines model for PersonalCreditOverview.
+type PersonalCreditOverview struct {
+	BalanceHundredths int64                `json:"balance_hundredths"`
+	ClaimAllowance    CreditClaimAllowance `json:"claim_allowance"`
+	DebitCount        int64                `json:"debit_count"`
+	LatestDatedDebit  *DatedDebit          `json:"latest_dated_debit,omitempty"`
+	Revision          int64                `json:"revision"`
+}
 
 // PersonalCreditPosting defines model for PersonalCreditPosting.
 type PersonalCreditPosting struct {
@@ -346,6 +417,9 @@ type PostingId = openapi_types.UUID
 // AccessDenied defines model for AccessDenied.
 type AccessDenied = Error
 
+// CreditClaimReceipt defines model for CreditClaimReceipt.
+type CreditClaimReceipt = PersonalCreditClaim
+
 // InvalidInput defines model for InvalidInput.
 type InvalidInput = Error
 
@@ -383,6 +457,19 @@ type ReadPersonalCreditsParams struct {
 
 	// XYijieTenantID Active tenant selection; membership is verified independently.
 	XYijieTenantID openapi_types.UUID `json:"X-Yijie-Tenant-ID"`
+}
+
+// ClaimPersonalCreditsParams defines parameters for ClaimPersonalCredits.
+type ClaimPersonalCreditsParams struct {
+	// XYijieTenantID Requested personal tenant, checked against live membership.
+	XYijieTenantID PersonalTenant     `json:"X-Yijie-Tenant-ID"`
+	IdempotencyKey openapi_types.UUID `json:"Idempotency-Key"`
+}
+
+// ReadPersonalCreditOverviewParams defines parameters for ReadPersonalCreditOverview.
+type ReadPersonalCreditOverviewParams struct {
+	// XYijieTenantID Requested personal tenant, checked against live membership.
+	XYijieTenantID PersonalTenant `json:"X-Yijie-Tenant-ID"`
 }
 
 // ListPersonalCreditPostingsParams defines parameters for ListPersonalCreditPostings.
@@ -434,6 +521,9 @@ type FillPersonalCreditUsageLabelsParams struct {
 
 // AdmitPersonalSendJSONRequestBody defines body for AdmitPersonalSend for application/json ContentType.
 type AdmitPersonalSendJSONRequestBody = SendIntent
+
+// ClaimPersonalCreditsJSONRequestBody defines body for ClaimPersonalCredits for application/json ContentType.
+type ClaimPersonalCreditsJSONRequestBody = CreditClaimRequest
 
 // FillPersonalCreditUsageLabelsJSONRequestBody defines body for FillPersonalCreditUsageLabels for application/json ContentType.
 type FillPersonalCreditUsageLabelsJSONRequestBody = FillPersonalCreditUsageLabelsJSONBody

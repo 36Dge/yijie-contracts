@@ -39,6 +39,17 @@ test("personal usage exposes debit rows and optional presentation fields without
   assert.equal(spec.components.schemas.PersonalCreditUsage.properties.points_hundredths.minimum, 1);
   assert.equal(spec.paths["/v1/me/credits/usage-labels"].put.requestBody.content["application/json"].schema.maxItems, 10);
 });
+test("credit grants use the caller's snapshot and a per-user lifetime allowance", () => {
+  const spec = source("public", "personal-accounts");
+  const claim = spec.paths["/v1/me/credits/claims"].post;
+  assert(claim.parameters.some(p => p.name === "Idempotency-Key" && p.required));
+  assert.deepEqual(claim.responses["200"], claim.responses["201"]);
+  assert.deepEqual(spec.components.schemas.CreditClaimRequest.required, ["expected_revision"]);
+  assert.equal(spec.components.schemas.CreditClaimRequest.additionalProperties, false);
+  assert.equal(spec.components.schemas.CreditClaimAllowance.properties.lifetime_limit.maximum, 4);
+  assert(spec.components.schemas.PersonalCreditOverview.required.includes("claim_allowance"));
+  assert(spec.paths["/v1/me/credits/overview"].get.parameters.some(p => p.$ref === "#/components/parameters/PersonalTenant"));
+});
 test("imported ledger reads are private and settlement accepts only observed usage", () => {
   const accounts = source("public", "personal-accounts");
   assert(!Object.keys(accounts.paths).some(path => path.startsWith("/v1/me/conversation-history")));
