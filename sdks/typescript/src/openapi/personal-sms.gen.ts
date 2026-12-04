@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Request a verification SMS
-         * @description The trusted IdP supplies the canonical mainland +86 number, per-tab attempt, distinct intent and outer expiry. In open registration every valid mainland mobile number is eligible. A restricted installation retains its eligibility policy during transition. Aliyun PNVS decides repeat-send frequency, concurrency and code validity for each number. Each distinct send reserves one unit from the operator's shared budget. Replaying an intent reuses its durable decision. An ambiguous dispatch consumes its reservation and is never automatically repeated. Issuing a challenge does not provision an account.
+         * @description The trusted IdP supplies the canonical mainland +86 number, per-tab attempt, distinct intent and outer expiry. Every valid mainland mobile number is eligible without prior enrollment. Aliyun PNVS decides repeat-send frequency, concurrency and code validity for each number. Each distinct send reserves one unit from the operator's shared budget. Replaying an intent reuses its durable decision. An ambiguous dispatch consumes its reservation and is never automatically repeated. Issuing a challenge does not provision an account.
          */
         post: operations["sendPhoneChallenge"];
         delete?: never;

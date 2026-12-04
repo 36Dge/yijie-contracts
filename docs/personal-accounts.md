@@ -1,5 +1,11 @@
 # Personal account contracts
 
+## SMS open registration 0.4.0
+
+The private SMS service accepts every valid mainland +86 mobile number. Only successful verification by the provider identifies the account. The trusted IdP uses the same challenge and verification messages as in 0.3.0.
+
+`contract-impact = breaking` for installations that used the two-number restriction in 0.3.0 (source commit `79f8651c71da6edddadc5428e840198c37b4c415`). Update the API SMS adapter and its Infra contract snapshot together. The adapter reads the existing Keychain configuration and reuses the original number index key, identity binding and account database. It discards the retired list when the operator next saves the configuration. For a rollback to 0.3.0, use that adapter's `serve-open` entry with the same configuration and database so every account can still sign in.
+
 ## Low-balance credit grants and account overview 0.5.0
 
 The account API owns this additive public contract. Desktop Native consumes it on behalf of the signed-in account. The overview reads balance, lifetime debit count, latest dated debit and remaining grant eligibility in one account transaction. A balance strictly below 10 points qualifies for an immediate 50-point grant. Each user can receive four grants across devices over their lifetime. The service serializes grants with other ledger activity and records each successful grant and audit together. The caller confirms the displayed revision. Replaying that revision and operation key returns the original receipt. Grants are excluded from debit statistics.
