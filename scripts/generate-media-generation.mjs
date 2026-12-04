@@ -28,6 +28,9 @@ const rules={
 };
 const projection=projectTypes(schema.$defs,Object.keys(schema.$defs),{goPackage:'mediageneration',goImports:'"strings";',rules});
 const policy=schema['x-mcp'];
+const promptLimit=schema.$defs.GenerateInput.properties.prompt.maxLength;
+const rejectPath=schema['x-private-http'].input_rejection.path;
+assert(policy.description.includes(`${promptLimit} Unicode characters`));
 const routes=schema['x-expert-routes'];
 assert(Array.isArray(routes)&&routes.length>0);
 const routeKeys=['route','expertId','version','roleSha256','service','proxy','method'];
@@ -36,8 +39,8 @@ const goConstants=`\nconst ToolName=${JSON.stringify(policy.tool)}\nconst ToolDe
 const rustConstants=`\npub const TOOL_NAME:&str=${JSON.stringify(policy.tool)};\npub const TOOL_DESCRIPTION:&str=${JSON.stringify(policy.description)};\npub const PRIVATE_PATH:&str=${JSON.stringify(schema['x-private-http'].path)};\npub const TOOL_TIMEOUT_SECONDS:u64=${policy.tool_timeout_seconds};\npub const IMAGE_EXPERT_SERVICES:&[(&str,&str,&str,&str)]=&[${routes.map(r=>'('+[r.expertId,r.version,r.roleSha256,r.service].map(JSON.stringify).join(',')+')').join(',')}];\n`;
 const banner='// Generated from media-generation/v1; DO NOT EDIT.\n';
 const outputs=new Map([
-  ['sdks/go/mediageneration/types.gen.go',execFileSync('gofmt',[],{input:banner+projection.go+goConstants})],
-  ['sdks/rust/mediageneration/types.gen.rs',execFileSync('rustfmt',['--edition','2021'],{input:banner+projection.rust+rustConstants})],
+  ['sdks/go/mediageneration/types.gen.go',execFileSync('gofmt',[],{input:banner+projection.go+goConstants+`const RejectInputPath = ${JSON.stringify(rejectPath)}\nconst PromptMaxCharacters = ${promptLimit}\n`})],
+  ['sdks/rust/mediageneration/types.gen.rs',execFileSync('rustfmt',['--edition','2021'],{input:banner+projection.rust+rustConstants+`pub const REJECT_INPUT_PATH:&str=${JSON.stringify(rejectPath)};\npub const PROMPT_MAX_CHARACTERS:usize=${promptLimit};\n`})],
   ['sdks/typescript/src/jsonschema/media-generation.gen.ts',await compile({...schema,anyOf:Object.keys(schema.$defs).map(n=>({$ref:'#/$defs/'+n}))},'MediaGenerationV1',{bannerComment:banner.trim(),additionalProperties:false,unknownAny:true})],
 ]);
 const lockPath='compatibility/media-generation/source.lock.json';

@@ -28,6 +28,16 @@ test('a receipt distinguishes staged artifacts from blocked or unknown execution
   assert(!valid({status:'failed',code:'generation_failed',next_action:'report_failure',source:'builtin',artifact_id:id}));
 });
 
+test('image descriptions count Unicode characters and the rejection bridge accepts only turn identity',()=>{
+  const image=validate('GenerateInput');
+  assert(image({prompt:'🟦'.repeat(1500),use_current_reference:false}));
+  assert(!image({prompt:'🟦'.repeat(1501),use_current_reference:false}));
+  const reject=validate('RejectInputRequest');
+  assert(reject({thread_id:id,turn_id:id}));
+  assert(!reject({thread_id:id}));
+  assert(!reject({thread_id:id,turn_id:id,prompt:'Blue cup'}));
+});
+
 test('the application adapter uses paired, separate media capabilities',()=>{
   const document=JSON.parse(readFileSync('jsonschema/document-runtime/v1.schema.json'));
   const local=new Ajv({strict:false});local.addSchema(document);
