@@ -1,3 +1,11 @@
+# Signed account client approval semantics — 2026-12-04
+
+Contract impact is semantic. The existing RuntimeApproval schema represents a waiting reverse request as `pending` and a completed Guardian denial as `auto_review/rejected`. Only a waiting request can block a turn. A live client may offer an explicit approval of a recent denied action using its existing task-bound handle and `approve_once`. The original thread receives `thread/approveGuardianDeniedAction`. The user can also continue the conversation immediately. Recent denials are process-local and limited to ten per native thread.
+
+For empty MCP confirmation forms the source of the available actions and persistence scopes is the pinned Runtime protocol and its native client. A tool-call confirmation offers allow, the offered session/always scopes and cancel. An ordinary empty confirmation also offers decline. An accepted empty confirmation carries null content, with the selected persistence scope in response metadata. The scoped market adapter also has to acknowledge its worker lease. Its user prompt is an ordinary empty confirmation. Sign-in and parameter forms have their own response types.
+
+---
+
 # FEAT-152 current delivery status — 2026-09-08
 
 The local demo_fast implementation and S1–S4/D4 acceptance passed on 2026-09-07. Real configured-native-policy denial, exact-action native manual approval, same-auto-task continuation, full access, ask contraction and normal recovery are recorded in the feature package. The original safety policy was preserved; the temporary review requirement has been removed. This is not evidence of default-policy natural risk denial. Codex core and retained binary remain unchanged.
