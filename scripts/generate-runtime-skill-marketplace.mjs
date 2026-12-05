@@ -39,6 +39,7 @@ assert.deepEqual(manifest.patches.slice(previous.patches.length).map(p=>p.path),
   '.yijie/patches/chat-models/0039-empty-assistant-replay.patch',
   '.yijie/patches/chat-models/0040-account-mcp-tool-approval.patch',
   '.yijie/patches/chat-models/0041-native-full-tool-approval.patch',
+  '.yijie/patches/chat-models/0042-account-skill-resource-reads.patch',
 ]);
 const inputs=[...manifest.patches.map(p=>p.path),...['build-native-skill-marketplace.sh','prepare-native-skill-marketplace.py','write-native-skill-marketplace-runtime-manifest.py','prepare-answer-completion.py'].map(p=>'scripts/'+p)];
 const inputHash=createHash('sha256');for(const p of inputs)inputHash.update(p).update('\0').update(read(fork,p));
