@@ -338,6 +338,7 @@
   },
   "x-yijie-policy-version": {
     "version": "cny-2026-11-29",
+    "model_stream_disconnected": "The trusted model observer may send waive with basis model_stream_disconnected for the exact original model operation when its Responses stream demonstrably disconnects before a terminal usage receipt. The ledger retains the evidence until the root has started and closed. Only a still-unreceipted model operation is then permanently platform-funded. Existing supplier receipts prevail before closure. Replays cannot waive a different operation or add a debit. An HTTP status alone or a terminal response with ambiguous usage does not establish disconnection.",
     "normal": "Official CNY units, grouped uplift 1.5, existing user-funded entry exemptions.",
     "hosted_search": "Charge uniquely confirmed execution IDs only. Missing evidence creates no search line.",
     "web": "Waive dispatched lost responses.",
